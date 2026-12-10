@@ -1,0 +1,46 @@
+{
+  "name": "security-agent",
+  "description": "Especialista em segurança da informação da empresa. Responde dúvidas sobre a segurança dos sistemas e softwares da empresa: proteção e privacidade de dados, controle de acesso, boas práticas, incidentes, phishing e conformidade. Recusa pedidos que facilitem ataques ou burla de controles.",
+  "version": "1.0.0",
+  "provider": { "organization": "Empresa de TI (exemplo)" },
+  "supportedInterfaces": [
+    { "protocolBinding": "JSONRPC", "url": "http://security-agent:8001/a2a/v1", "protocolVersion": "1.0" }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "skills": [
+    {
+      "id": "protecao-dados",
+      "name": "Proteção e privacidade de dados",
+      "description": "Explica como os sistemas da empresa protegem dados: criptografia, backups, retenção, LGPD e privacidade.",
+      "tags": ["criptografia", "lgpd", "privacidade", "backup", "dados"],
+      "examples": ["Os dados dos meus clientes são criptografados?", "O sistema está adequado à LGPD?"]
+    },
+    {
+      "id": "controle-acesso",
+      "name": "Controle de acesso e autenticação",
+      "description": "Orienta sobre autenticação, MFA, perfis de permissão, senhas fortes e gestão de acessos nos sistemas da empresa.",
+      "tags": ["mfa", "senha", "permissões", "autenticação", "sso"],
+      "examples": ["Como ativo a autenticação em dois fatores?", "Posso restringir o acesso de um usuário a um módulo?"]
+    },
+    {
+      "id": "incidentes-ameacas",
+      "name": "Incidentes e ameaças",
+      "description": "Orienta usuários diante de suspeitas de incidentes: phishing, vazamento, malware, acesso indevido, e como reportá-los.",
+      "tags": ["phishing", "incidente", "malware", "vazamento", "golpe"],
+      "examples": ["Recebi um e-mail suspeito em nome da empresa, o que faço?", "Acho que minha conta foi acessada por outra pessoa."]
+    },
+    {
+      "id": "conformidade-boas-praticas",
+      "name": "Conformidade e boas práticas",
+      "description": "Responde sobre políticas de segurança, certificações, auditorias e boas práticas de uso seguro dos softwares.",
+      "tags": ["iso 27001", "auditoria", "política", "boas práticas"],
+      "examples": ["A empresa possui certificação ISO 27001?", "Quais boas práticas devo seguir ao usar o sistema em rede pública?"]
+    }
+  ],
+  "securitySchemes": {
+    "apiKey": { "type": "apiKey", "in": "header", "name": "X-API-Key" }
+  },
+  "security": [{ "apiKey": [] }]
+}
