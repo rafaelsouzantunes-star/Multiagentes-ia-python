@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://multiagentes.local/contracts/agent-card.schema.json",
+  "title": "AgentCard (perfil do projeto sobre A2A v1.0)",
+  "description": "Subconjunto obrigatório do Agent Card A2A v1.0 exigido pelo projeto. Campos adicionais do padrão são permitidos.",
+  "type": "object",
+  "required": ["name", "description", "version", "supportedInterfaces", "capabilities", "defaultInputModes", "defaultOutputModes", "skills", "securitySchemes", "security"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,40}$" },
+    "description": { "type": "string", "minLength": 20 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "provider": {
+      "type": "object",
+      "properties": { "organization": { "type": "string" }, "url": { "type": "string" } }
+    },
+    "supportedInterfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["protocolBinding", "url", "protocolVersion"],
+        "properties": {
+          "protocolBinding": { "enum": ["JSONRPC", "GRPC", "HTTP+JSON"] },
+          "url": { "type": "string", "format": "uri" },
+          "protocolVersion": { "type": "string" }
+        }
+      },
+      "contains": { "properties": { "protocolBinding": { "const": "JSONRPC" }, "protocolVersion": { "const": "1.0" } } }
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "streaming": { "type": "boolean" },
+        "pushNotifications": { "type": "boolean" }
+      }
+    },
+    "defaultInputModes": { "type": "array", "items": { "type": "string" }, "contains": { "const": "text/plain" } },
+    "defaultOutputModes": { "type": "array", "items": { "type": "string" }, "contains": { "const": "application/json" } },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "tags", "examples"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "description": { "type": "string", "minLength": 20 },
+          "tags": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "examples": { "type": "array", "minItems": 2, "items": { "type": "string" } }
+        }
+      }
+    },
+    "securitySchemes": {
+      "type": "object",
+      "required": ["apiKey"],
+      "properties": {
+        "apiKey": {
+          "type": "object",
+          "required": ["type", "in", "name"],
+          "properties": {
+            "type": { "const": "apiKey" },
+            "in": { "const": "header" },
+            "name": { "const": "X-API-Key" }
+          }
+        }
+      }
+    },
+    "security": { "type": "array", "minItems": 1 }
+  }
+}

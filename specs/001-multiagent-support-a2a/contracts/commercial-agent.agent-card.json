@@ -1,0 +1,39 @@
+{
+  "name": "commercial-agent",
+  "description": "Especialista comercial da empresa. Atende clientes interessados em adquirir ou contratar os softwares da empresa: produtos, planos, modalidades de contratação, demonstrações, propostas e próximos passos. Usa exclusivamente o catálogo comercial oficial e nunca inventa preços.",
+  "version": "1.0.0",
+  "provider": { "organization": "Empresa de TI (exemplo)" },
+  "supportedInterfaces": [
+    { "protocolBinding": "JSONRPC", "url": "http://commercial-agent:8002/a2a/v1", "protocolVersion": "1.0" }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "skills": [
+    {
+      "id": "catalogo-produtos",
+      "name": "Catálogo de produtos",
+      "description": "Apresenta os softwares da empresa, seus recursos e para qual público cada um é indicado.",
+      "tags": ["produtos", "software", "funcionalidades", "erp", "crm"],
+      "examples": ["Quais softwares vocês vendem?", "O ERP de vocês atende indústria?"]
+    },
+    {
+      "id": "planos-precos",
+      "name": "Planos e preços",
+      "description": "Informa planos, modalidades de contratação e preços conforme o catálogo oficial; quando o preço é sob consulta, orienta a solicitar proposta.",
+      "tags": ["preço", "plano", "assinatura", "licença", "valor"],
+      "examples": ["Quais planos vocês oferecem para o ERP?", "Quanto custa a licença anual?"]
+    },
+    {
+      "id": "contratacao-demonstracao",
+      "name": "Contratação, propostas e demonstrações",
+      "description": "Explica como contratar, solicitar proposta comercial ou agendar demonstração e informa os canais de contato da equipe comercial.",
+      "tags": ["contratar", "proposta", "demonstração", "orçamento", "vendas"],
+      "examples": ["Como faço para contratar uma demonstração?", "Quero um orçamento para 50 usuários."]
+    }
+  ],
+  "securitySchemes": {
+    "apiKey": { "type": "apiKey", "in": "header", "name": "X-API-Key" }
+  },
+  "security": [{ "apiKey": [] }]
+}

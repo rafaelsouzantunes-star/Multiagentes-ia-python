@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: Agente Especialista — API (Segurança da Informação / Comercial)
+  version: 1.0.0
+  description: |
+    Contrato REST comum aos dois especialistas (`security-agent` porta 8001,
+    `commercial-agent` porta 8002). Cada serviço publica este mesmo formato com `title`
+    e exemplos próprios.
+
+    O canal **agente-a-agente** é o A2A v1.0 (JSON-RPC em `POST /a2a/v1`), descrito em
+    `a2a-protocol.md` e anunciado no Agent Card. O endpoint `POST /v1/consultas` usa o mesmo
+    executor e existe para operação e testes manuais via Swagger; o Orquestrador NÃO o usa.
+servers:
+  - url: http://localhost:8001
+    description: security-agent
+  - url: http://localhost:8002
+    description: commercial-agent
+tags:
+  - name: a2a
+  - name: consulta
+  - name: operacao
+paths:
+  /.well-known/agent-card.json:
+    get:
+      tags: [a2a]
+      operationId: getAgentCard
+      summary: Agent Card (público, sem autenticação)
+      responses:
+        '200':
+          description: Agent Card A2A v1.0
+          content:
+            application/json:
+              schema:
+                $ref: './agent-card.schema.json'
+  /a2a/v1:
+    post:
+      tags: [a2a]
+      operationId: a2aJsonRpc
+      summary: Endpoint JSON-RPC 2.0 do A2A (SendMessage, GetTask, CancelTask)
+      description: Ver `a2a-protocol.md`. Requer cabeçalhos `X-API-Key` e `A2A-Version: 1.0`.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: A2A-Version
+          in: header
+          required: true
+          schema: { type: string, enum: ['1.0'] }
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jsonrpc, id, method, params]
+              properties:
+                jsonrpc: { const: '2.0' }
+                id: { type: [string, integer] }
+                method: { type: string, enum: [SendMessage, GetTask, CancelTask] }
+                params: { type: object }
+      responses:
+        '200':
+          description: Resposta JSON-RPC (sucesso ou objeto `error`)
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Problem' }
+  /v1/consultas:
+    post:
+      tags: [consulta]
+      operationId: consultarEspecialista
+      summary: Consulta direta ao especialista (operação/testes)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaEspecialista' }
+      responses:
+        '200':
+          description: Resultado do especialista
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaConsulta' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /health:
+    get:
+      tags: [operacao]
+      operationId: health
+      responses:
+        '200':
+          description: Processo ativo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, agente, versao]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  agente: { type: string }
+                  versao: { type: string }
+  /ready:
+    get:
+      tags: [operacao]
+      operationId: ready
+      responses:
+        '200': { description: Pronto }
+        '503': { description: Não pronto (ex.. catálogo inválido, chave ausente) }
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Problem:
+      description: Erro padronizado (RFC 9457)
+      content:
+        application/problem+json:
+          schema:
+            $ref: './orchestrator.openapi.yaml#/components/schemas/ProblemDetails'
+  schemas:
+    ConsultaEspecialista:
+      type: object
+      additionalProperties: false
+      required: [pergunta]
+      properties:
+        pergunta: { type: string, minLength: 1, maxLength: 2000 }
+        nome_usuario: { type: string, minLength: 1, maxLength: 100 }
+    ResultadoEspecialista:
+      type: object
+      required: [no_dominio, resposta, proximos_passos, confianca]
+      properties:
+        no_dominio: { type: boolean }
+        resposta: { type: string, minLength: 1, maxLength: 6000 }
+        proximos_passos:
+          type: array
+          maxItems: 5
+          items: { type: string }
+        confianca: { type: string, enum: [alta, media, baixa] }
+    RespostaConsulta:
+      type: object
+      required: [task_id, estado, resultado]
+      properties:
+        task_id: { type: string }
+        estado: { type: string, enum: [COMPLETED, REJECTED, FAILED] }
+        resultado:
+          oneOf:
+            - $ref: '#/components/schemas/ResultadoEspecialista'
+            - type: 'null'

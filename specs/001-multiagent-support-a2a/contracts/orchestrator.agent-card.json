@@ -1,0 +1,25 @@
+{
+  "name": "orchestrator",
+  "description": "Orquestrador de atendimento da empresa de TI. Responde suporte técnico e dúvidas gerais e delega a especialistas de segurança da informação e comercial, devolvendo uma resposta consolidada.",
+  "version": "1.0.0",
+  "provider": { "organization": "Empresa de TI (exemplo)" },
+  "supportedInterfaces": [
+    { "protocolBinding": "JSONRPC", "url": "http://orchestrator:8000/a2a/v1", "protocolVersion": "1.0" }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "skills": [
+    {
+      "id": "atendimento-suporte",
+      "name": "Atendimento de suporte e dúvidas gerais",
+      "description": "Recebe nome e pergunta, responde suporte de TI e dúvidas gerais e encaminha a especialistas quando necessário, retornando a RespostaEstruturada.",
+      "tags": ["suporte", "atendimento", "dúvidas", "helpdesk"],
+      "examples": ["Como redefino minha senha do portal?", "Qual o horário de atendimento do suporte?"]
+    }
+  ],
+  "securitySchemes": {
+    "apiKey": { "type": "apiKey", "in": "header", "name": "X-API-Key" }
+  },
+  "security": [{ "apiKey": [] }]
+}
