@@ -47,7 +47,8 @@ async def test_llm_unavailable_returns_503(build_system: Callable[..., Any]) -> 
     assert r.status_code == 503
     body = r.json()
     assert body["type"].endswith("/upstream-unavailable")
-    assert "sk-" not in r.text and "down" not in body["detail"]
+    assert "sk-" not in r.text
+    assert "down" not in body["detail"]
 
 
 async def test_optional_api_key_protects_endpoint(build_system: Callable[..., Any]) -> None:

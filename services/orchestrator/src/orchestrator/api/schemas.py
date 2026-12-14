@@ -34,9 +34,7 @@ _PERGUNTA_PATTERN = (
 
 Nome = Annotated[
     str,
-    StringConstraints(
-        strip_whitespace=True, min_length=1, max_length=100, pattern=_NOME_PATTERN
-    ),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100, pattern=_NOME_PATTERN),
     AfterValidator(_no_control_chars(allow_newlines=False)),
 ]
 Pergunta = Annotated[
@@ -81,7 +79,9 @@ class RespostaEstruturada(BaseModel):
                 "nome": "João",
                 "pergunta": "Os dados dos meus clientes são criptografados?",
                 "categoria": "seguranca_informacao",
-                "resposta": "Olá, João! Sim — os dados são criptografados em trânsito e em repouso.",
+                "resposta": (
+                    "Olá, João! Sim — os dados são criptografados em trânsito e em repouso."
+                ),
                 "agentes": [
                     {"agente": "orquestrador", "estado": "DIRETO", "duracao_ms": 1450},
                     {

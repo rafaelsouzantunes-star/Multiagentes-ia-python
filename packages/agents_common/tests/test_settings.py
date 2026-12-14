@@ -11,7 +11,7 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _settings() -> BaseAgentSettings:
-    return BaseAgentSettings(_env_file=None)  # type: ignore[call-arg]
+    return BaseAgentSettings(_env_file=None)
 
 
 def test_defaults_with_openai_apikey(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from agents_common.a2a.specialist import SpecialistExecutor
-
 from commercial_agent.domain.commercial_service import CommercialService
 
 

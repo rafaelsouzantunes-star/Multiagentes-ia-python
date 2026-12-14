@@ -10,7 +10,6 @@ from agents_common.a2a.messages import ConsultaEspecialista, MotivoRejeicao, Res
 from agents_common.llm import LLMUnavailableError, LLMUsage
 from agents_common.observability.logging import get_logger
 from agents_common.observability.redaction import redact
-
 from orchestrator.api.schemas import AgenteConsultado, RespostaEstruturada, SolicitacaoAtendimento
 from orchestrator.domain.enums import Categoria, EstadoTarefa
 from orchestrator.domain.gateway import DelegationResult, SpecialistGateway
@@ -84,9 +83,7 @@ class AtendimentoService:
         deadline = time.monotonic() + self._deadline_seconds
         nome, pergunta = solicitacao.nome, solicitacao.pergunta
 
-        routing = await self._router.decide(
-            pergunta, nome, self._gateway.available_specialists()
-        )
+        routing = await self._router.decide(pergunta, nome, self._gateway.available_specialists())
         usage = routing.usage
         orquestrador = AgenteConsultado(
             agente=ORCHESTRATOR_AGENT,
@@ -197,7 +194,9 @@ class AtendimentoService:
             if r.estado == EstadoTarefa.REJECTED
             and r.motivo_rejeicao != MotivoRejeicao.PEDIDO_RECUSADO
         ]
-        falhas = [r for r in results if r.estado not in (EstadoTarefa.COMPLETED, EstadoTarefa.REJECTED)]
+        falhas = [
+            r for r in results if r.estado not in (EstadoTarefa.COMPLETED, EstadoTarefa.REJECTED)
+        ]
 
         passos: list[str]
         if recusas:

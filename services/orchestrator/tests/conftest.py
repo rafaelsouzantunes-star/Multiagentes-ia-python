@@ -14,7 +14,6 @@ from pydantic import BaseModel
 
 from agents_common.a2a import A2A_VERSION, A2A_VERSION_HEADER, ResultadoEspecialista
 from agents_common.llm import FakeLLMClient
-
 from commercial_agent.config import CommercialAgentSettings
 from commercial_agent.main import create_app as create_commercial_app
 from orchestrator.config import OrchestratorSettings
@@ -56,7 +55,7 @@ def orchestrator_settings(**overrides: Any) -> OrchestratorSettings:
         "request_deadline_seconds": 10.0,
     }
     data.update(overrides)
-    return OrchestratorSettings(_env_file=None, **data)  # type: ignore[call-arg]
+    return OrchestratorSettings(_env_file=None, **data)
 
 
 # --------------------------------------------------------------------------- LLM simulado
@@ -78,7 +77,9 @@ def decision(
 def default_route(pergunta: str) -> dict[str, Any]:
     """Roteador determinístico por palavras-chave (substitui o LLM nos testes)."""
     q = fold(pergunta)
-    sec = any(k in q for k in ("cripto", "lgpd", "phishing", "invad", "iso 27001", "mfa", "senha forte"))
+    sec = any(
+        k in q for k in ("cripto", "lgpd", "phishing", "invad", "iso 27001", "mfa", "senha forte")
+    )
     com = any(k in q for k in ("plano", "preco", "custa", "orcamento", "contratar", "xpto"))
     if sec and com:
         return decision("multipla", ["security-agent", "commercial-agent"])
@@ -87,7 +88,9 @@ def default_route(pergunta: str) -> dict[str, Any]:
     if com:
         return decision("comercial", ["commercial-agent"])
     if any(k in q for k in ("bolo", "futebol", "receita")):
-        return decision("fora_de_escopo", resposta="Olá! Posso ajudar apenas com assuntos da empresa.")
+        return decision(
+            "fora_de_escopo", resposta="Olá! Posso ajudar apenas com assuntos da empresa."
+        )
     return decision(
         "suporte_geral",
         resposta="Olá! Para redefinir a senha, use a opção 'Esqueci minha senha' no portal.",
@@ -148,7 +151,10 @@ def commercial_answer(pergunta: str) -> dict[str, Any]:
         }
     return {
         "no_dominio": True,
-        "resposta": "O ERP Nexus tem os planos Essencial (R$ 349,90/mês) e Profissional (R$ 799,00/mês); o Enterprise é sob consulta.",
+        "resposta": (
+            "O ERP Nexus tem os planos Essencial (R$ 349,90/mês) e Profissional "
+            "(R$ 799,00/mês); o Enterprise é sob consulta."
+        ),
         "proximos_passos": ["Agende uma demonstração."],
         "confianca": "alta",
     }
@@ -164,14 +170,14 @@ def specialist_llm(answer: Callable[[str], dict[str, Any] | Exception]) -> FakeL
 
 # --------------------------------------------------------------------------- apps
 def security_app(llm: FakeLLMClient | None = None) -> FastAPI:
-    settings = SecurityAgentSettings(  # type: ignore[call-arg]
+    settings = SecurityAgentSettings(
         _env_file=None, OPENAI_APIKEY="sk-test", A2A_API_KEY=SEC_KEY, PUBLIC_BASE_URL=SEC_URL
     )
     return create_security_app(settings, llm=llm or specialist_llm(specialist_answer))
 
 
 def commercial_app(llm: FakeLLMClient | None = None, catalog_path: str = CATALOG) -> FastAPI:
-    settings = CommercialAgentSettings(  # type: ignore[call-arg]
+    settings = CommercialAgentSettings(
         _env_file=None,
         OPENAI_APIKEY="sk-test",
         A2A_API_KEY=COM_KEY,
@@ -206,13 +212,13 @@ class System:
 
 
 @pytest.fixture
-def build_system() -> Callable[..., Any]:
+async def build_system() -> AsyncIterator[Callable[..., Any]]:
     created: list[httpx.AsyncClient] = []
 
     async def _build(
         *,
-        security: FastAPI | None | bool = True,
-        commercial: FastAPI | None | bool = True,
+        security: FastAPI | bool | None = True,
+        commercial: FastAPI | bool | None = True,
         router_llm: RouterLLM | None = None,
         discover: bool = True,
         **settings_overrides: Any,
@@ -245,11 +251,16 @@ def build_system() -> Callable[..., Any]:
             base_url="http://orchestrator",
         )
         created.extend([client, specialist_http])
-        return System(app=app, client=client, router_llm=router_llm, specialist_http=specialist_http)
+        return System(
+            app=app, client=client, router_llm=router_llm, specialist_http=specialist_http
+        )
 
     yield _build
+    for created_client in created:
+        await created_client.aclose()
 
 
 @pytest.fixture
-async def system(build_system: Callable[..., Any]) -> AsyncIterator[System]:
-    yield await build_system()
+async def system(build_system: Callable[..., Any]) -> System:
+    system_: System = await build_system()
+    return system_

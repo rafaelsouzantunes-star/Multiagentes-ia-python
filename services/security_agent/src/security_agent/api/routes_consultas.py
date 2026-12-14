@@ -5,7 +5,6 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from agents_common.a2a.consultas import create_consultas_router
-
 from security_agent.domain.security_service import SecurityService
 
 EXAMPLES = {

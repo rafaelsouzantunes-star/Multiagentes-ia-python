@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from pydantic import BaseModel, Field, field_validator
+
 from agents_common.a2a.messages import ResultadoEspecialista
 from agents_common.llm import LLMClient, LLMError, LLMUsage, untrusted_block
 from agents_common.observability.logging import get_logger
-from pydantic import BaseModel, Field, field_validator
-
 from orchestrator.domain.atendimento_service import concatenate_results
 from orchestrator.domain.routing import load_prompt
 

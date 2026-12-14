@@ -50,7 +50,10 @@ async def test_limits_are_inclusive_and_input_is_trimmed(build_system: Callable[
     system = await build_system(discover=False)
     r = await system.client.post(
         "/v1/atendimentos",
-        json={"nome": "  " + "a" * 100 + " ", "pergunta": "Como redefino\nminha senha?" + "x" * 1974},
+        json={
+            "nome": "  " + "a" * 100 + " ",
+            "pergunta": "Como redefino\nminha senha?" + "x" * 1974,
+        },
     )
     assert r.status_code == 200
     assert r.json()["nome"] == "a" * 100

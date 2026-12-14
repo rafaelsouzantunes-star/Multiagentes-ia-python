@@ -7,7 +7,6 @@ from importlib import resources
 from agents_common.a2a.messages import ConsultaEspecialista, ResultadoEspecialista
 from agents_common.a2a.skills import pick_skill
 from agents_common.llm import LLMClient, LLMUsage, untrusted_block
-
 from security_agent.a2a.card import SKILLS
 
 

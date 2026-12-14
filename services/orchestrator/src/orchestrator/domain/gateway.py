@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from agents_common.a2a.messages import ConsultaEspecialista, MotivoRejeicao, ResultadoEspecialista
-
 from orchestrator.api.schemas import AgenteConsultado
 from orchestrator.domain.enums import EstadoTarefa
 from orchestrator.domain.routing import EspecialistaResumo

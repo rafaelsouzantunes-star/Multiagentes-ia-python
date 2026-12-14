@@ -9,7 +9,6 @@ import yaml
 from hypothesis import HealthCheck, settings
 
 from agents_common.llm import FakeLLMClient
-
 from orchestrator.config import OrchestratorSettings
 from orchestrator.main import create_app
 
@@ -25,7 +24,7 @@ def _app() -> Any:
             "justificativa": "t",
         }
     )
-    settings_ = OrchestratorSettings(  # type: ignore[call-arg]
+    settings_ = OrchestratorSettings(
         _env_file=None, OPENAI_APIKEY="sk-test", specialist_urls="http://127.0.0.1:9"
     )
     return create_app(settings_, llm=fake, start_registry=False)
@@ -37,7 +36,7 @@ schema = schemathesis.openapi.from_asgi("/openapi.json", APP)
 
 @schema.include(path_regex=r"^/(v1/atendimentos|v1/especialistas|health|ready)$").parametrize()
 @settings(max_examples=25, deadline=None, suppress_health_check=list(HealthCheck))
-def test_api_conforms_to_published_openapi(case: schemathesis.Case) -> None:
+def test_api_conforms_to_published_openapi(case: schemathesis.Case[Any]) -> None:
     case.call_and_validate()
 
 
@@ -60,7 +59,9 @@ def _resolve(spec: dict[str, Any], node: dict[str, Any]) -> dict[str, Any]:
     return node
 
 
-def test_paths_and_methods_match_contract(contract: dict[str, Any], published: dict[str, Any]) -> None:
+def test_paths_and_methods_match_contract(
+    contract: dict[str, Any], published: dict[str, Any]
+) -> None:
     for path, ops in contract["paths"].items():
         assert path in published["paths"], path
         for method in ops:
@@ -78,8 +79,12 @@ def test_request_schema_matches(contract: dict[str, Any], published: dict[str, A
     assert set(actual["required"]) == set(expected["required"])
     assert actual.get("additionalProperties") is False
     for field in ("nome", "pergunta"):
-        assert actual["properties"][field]["minLength"] == expected["properties"][field]["minLength"]
-        assert actual["properties"][field]["maxLength"] == expected["properties"][field]["maxLength"]
+        assert (
+            actual["properties"][field]["minLength"] == expected["properties"][field]["minLength"]
+        )
+        assert (
+            actual["properties"][field]["maxLength"] == expected["properties"][field]["maxLength"]
+        )
 
 
 def test_response_schema_matches(contract: dict[str, Any], published: dict[str, Any]) -> None:
@@ -94,7 +99,9 @@ def test_response_schema_matches(contract: dict[str, Any], published: dict[str, 
     assert set(estados) == set(contract["components"]["schemas"]["EstadoAgente"]["enum"])
 
 
-def test_problem_details_schema_matches(contract: dict[str, Any], published: dict[str, Any]) -> None:
+def test_problem_details_schema_matches(
+    contract: dict[str, Any], published: dict[str, Any]
+) -> None:
     expected = contract["components"]["schemas"]["ProblemDetails"]
     actual = published["components"]["schemas"]["ProblemDetails"]
     assert set(expected["required"]) <= set(actual["required"])

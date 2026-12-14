@@ -5,7 +5,6 @@ from __future__ import annotations
 from a2a.types import AgentCard
 
 from agents_common.a2a import SkillSpec, build_agent_card
-
 from security_agent.config import AGENT_NAME, VERSION
 
 DESCRIPTION = (

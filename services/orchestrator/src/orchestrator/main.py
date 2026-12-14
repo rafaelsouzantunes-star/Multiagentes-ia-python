@@ -17,7 +17,6 @@ from agents_common.a2a.specialist import mount_a2a
 from agents_common.app import create_base_app
 from agents_common.llm import LLMClient
 from agents_common.llm.openai_client import OpenAIClient
-
 from orchestrator.a2a.client import A2ASpecialistGateway
 from orchestrator.a2a.registry import SpecialistRegistry
 from orchestrator.a2a.server import OrchestratorExecutor, build_orchestrator_card
@@ -50,7 +49,7 @@ def create_app(
     start_registry: bool = True,
 ) -> FastAPI:
     """Monta a app. Dependências podem ser injetadas (testes)."""
-    settings = settings or OrchestratorSettings()  # type: ignore[call-arg]
+    settings = settings or OrchestratorSettings()
     llm_client: LLMClient = llm or OpenAIClient(settings)
     http = http_client or httpx.AsyncClient(headers={A2A_VERSION_HEADER: A2A_VERSION})
 

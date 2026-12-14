@@ -8,7 +8,6 @@ from agents_common.a2a.auth import api_key_scheme, require_api_key
 from agents_common.errors import PROBLEM_RESPONSES, UpstreamUnavailableError
 from agents_common.llm import LLMUnavailableError
 from agents_common.observability.correlation import CORRELATION_HEADER, get_correlation_id
-
 from orchestrator.api.schemas import RespostaEstruturada, SolicitacaoAtendimento
 from orchestrator.domain.atendimento_service import AtendimentoService
 
@@ -54,12 +53,12 @@ def create_atendimento_router(api_key: str | None) -> APIRouter:
         operation_id="criarAtendimento",
         dependencies=auth_dependencies,
         responses={
-            200: {"headers": {CORRELATION_HEADER: {"schema": {"type": "string", "format": "uuid"}}}},
+            200: {
+                "headers": {CORRELATION_HEADER: {"schema": {"type": "string", "format": "uuid"}}}
+            },
             **PROBLEM_RESPONSES,
         },
-        openapi_extra={
-            "requestBody": {"content": {"application/json": {"examples": EXAMPLES}}}
-        },
+        openapi_extra={"requestBody": {"content": {"application/json": {"examples": EXAMPLES}}}},
     )
     async def criar_atendimento(
         solicitacao: SolicitacaoAtendimento,

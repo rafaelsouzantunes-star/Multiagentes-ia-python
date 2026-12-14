@@ -14,7 +14,6 @@ from a2a.types import AgentCard
 from agents_common.a2a import AGENT_CARD_PATH, card_from_dict
 from agents_common.a2a.validation import agent_card_errors
 from agents_common.observability.logging import get_logger
-
 from orchestrator.domain.routing import EspecialistaResumo, SkillResumo
 
 logger = get_logger(__name__)

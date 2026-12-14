@@ -1,9 +1,9 @@
 """T030 — roteamento: saída válida, consistência, nova tentativa e fallback (research R3)."""
 
 import pytest
+from pydantic import ValidationError
 
 from agents_common.llm import FakeLLMClient, LLMOutputError, LLMUnavailableError
-
 from orchestrator.domain.enums import Categoria
 from orchestrator.domain.routing import EspecialistaResumo, Router, SkillResumo
 from orchestrator.domain.routing_models import RoutingDecision
@@ -12,7 +12,9 @@ ESPECIALISTAS = [
     EspecialistaResumo(
         nome="security-agent",
         descricao="Segurança",
-        skills=[SkillResumo("protecao-dados", "Proteção", "Criptografia e LGPD", ["Dados cripto?"])],
+        skills=[
+            SkillResumo("protecao-dados", "Proteção", "Criptografia e LGPD", ["Dados cripto?"])
+        ],
     )
 ]
 
@@ -58,7 +60,7 @@ async def test_prompt_contains_skills_and_delimited_question() -> None:
     ],
 )
 def test_inconsistent_decisions_are_invalid(data: dict[str, object]) -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValidationError):
         RoutingDecision.model_validate(data)
 
 

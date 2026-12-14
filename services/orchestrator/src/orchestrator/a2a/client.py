@@ -42,7 +42,6 @@ from agents_common.a2a import (
 )
 from agents_common.observability.correlation import CORRELATION_HEADER
 from agents_common.observability.logging import get_logger
-
 from orchestrator.a2a.registry import RegistryEntry, SpecialistRegistry
 from orchestrator.api.schemas import AgenteConsultado
 from orchestrator.domain.enums import EstadoTarefa
@@ -180,7 +179,8 @@ class A2ASpecialistGateway:
         correlation_id: str,
         deadline: float,
     ) -> _SendOutcome:
-        assert entry.card is not None
+        if entry.card is None:
+            raise RuntimeError(f"Agent Card de {entry.base_url} ainda não descoberto")
         client = self._factory.create(entry.card)
         request = self._build_request(consulta, correlation_id)
         headers = {CORRELATION_HEADER: correlation_id}

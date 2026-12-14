@@ -7,7 +7,6 @@ from importlib import resources
 
 from agents_common.llm import LLMClient, LLMOutputError, LLMUsage, untrusted_block
 from agents_common.observability.logging import get_logger
-
 from orchestrator.domain.enums import Categoria
 from orchestrator.domain.routing_models import RoutingDecision
 

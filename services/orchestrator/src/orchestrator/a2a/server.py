@@ -22,7 +22,6 @@ from agents_common.a2a import SkillSpec, build_agent_card
 from agents_common.llm import LLMUnavailableError
 from agents_common.observability.correlation import parse_correlation_id, set_correlation_id
 from agents_common.observability.logging import get_logger
-
 from orchestrator.api.schemas import SolicitacaoAtendimento
 from orchestrator.config import AGENT_NAME, VERSION
 from orchestrator.domain.atendimento_service import AtendimentoService
@@ -92,9 +91,7 @@ class OrchestratorExecutor(AgentExecutor):
 
         try:
             solicitacao = _solicitacao(context)
-            resposta = await self._service.atender(
-                solicitacao, correlation_id or task.context_id
-            )
+            resposta = await self._service.atender(solicitacao, correlation_id or task.context_id)
         except (ValidationError, ValueError):
             await updater.update_status(
                 TaskState.TASK_STATE_REJECTED,

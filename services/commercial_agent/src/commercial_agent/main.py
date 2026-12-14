@@ -16,7 +16,6 @@ from agents_common.app import create_base_app
 from agents_common.llm import LLMClient
 from agents_common.llm.openai_client import OpenAIClient
 from agents_common.observability.logging import get_logger
-
 from commercial_agent.a2a.card import build_card
 from commercial_agent.a2a.executor import CommercialExecutor
 from commercial_agent.api.routes_consultas import create_router
@@ -39,7 +38,7 @@ preços e contratação usando **exclusivamente** o catálogo comercial oficial 
 def create_app(
     settings: CommercialAgentSettings | None = None, *, llm: LLMClient | None = None
 ) -> FastAPI:
-    settings = settings or CommercialAgentSettings()  # type: ignore[call-arg]
+    settings = settings or CommercialAgentSettings()
     llm_client: LLMClient = llm or OpenAIClient(settings)
     api_key = settings.a2a_api_key.get_secret_value()
 

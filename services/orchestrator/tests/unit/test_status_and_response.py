@@ -25,7 +25,9 @@ S = StatusAtendimento
         (False, [E.REJECTED], S.CONCLUIDO),
     ],
 )
-def test_derive_status(fallback: bool, estados: list[EstadoTarefa], esperado: StatusAtendimento) -> None:
+def test_derive_status(
+    fallback: bool, estados: list[EstadoTarefa], esperado: StatusAtendimento
+) -> None:
     assert derive_status(fallback=fallback, delegated=estados) == esperado
 
 

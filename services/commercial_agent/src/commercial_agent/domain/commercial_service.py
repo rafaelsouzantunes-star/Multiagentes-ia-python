@@ -10,7 +10,6 @@ from agents_common.a2a.messages import Confianca, ConsultaEspecialista, Resultad
 from agents_common.a2a.skills import pick_skill
 from agents_common.llm import LLMClient, LLMUnavailableError, LLMUsage, untrusted_block
 from agents_common.observability.logging import get_logger
-
 from commercial_agent.a2a.card import SKILLS
 from commercial_agent.domain.catalog import CatalogoComercial
 
@@ -74,11 +73,16 @@ class CommercialService:
     def skill_for(self, consulta: ConsultaEspecialista) -> str | None:
         return pick_skill(SKILLS, consulta.pergunta, consulta.skill_sugerida)
 
+    def _require_catalog(self) -> CatalogoComercial:
+        if self._catalog is None:
+            raise LLMUnavailableError("catálogo comercial indisponível")
+        return self._catalog
+
     def user_content(self, consulta: ConsultaEspecialista) -> str:
-        assert self._catalog is not None
+        catalog = self._require_catalog()
         return "\n\n".join(
             [
-                untrusted_block("CATALOGO", self._catalog.to_yaml()),
+                untrusted_block("CATALOGO", catalog.to_yaml()),
                 untrusted_block("PERGUNTA", consulta.pergunta),
             ]
         )
@@ -95,9 +99,9 @@ class CommercialService:
 
     def verify(self, resultado: ResultadoEspecialista) -> ResultadoEspecialista:
         """Bloqueia valores monetários/descontos ausentes do catálogo (nunca inventar preço)."""
-        assert self._catalog is not None
+        catalog = self._require_catalog()
         texto = " ".join([resultado.resposta, *resultado.proximos_passos])
-        problemas = find_unlisted_values(texto, self._catalog.precos())
+        problemas = find_unlisted_values(texto, catalog.precos())
         if not problemas:
             return resultado
         logger.warning("verificador_precos_bloqueou", ocorrencias=len(problemas))
@@ -111,7 +115,7 @@ class CommercialService:
             ),
             proximos_passos=[
                 "Solicite uma proposta comercial pelos nossos canais oficiais: "
-                + self._catalog.canais_texto(),
+                + self._require_catalog().canais_texto(),
                 "Se preferir, agende uma demonstração para conhecer os planos.",
             ],
             confianca=Confianca.MEDIA,

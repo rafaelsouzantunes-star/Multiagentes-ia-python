@@ -15,7 +15,6 @@ from agents_common.a2a.specialist import mount_a2a
 from agents_common.app import create_base_app
 from agents_common.llm import LLMClient
 from agents_common.llm.openai_client import OpenAIClient
-
 from security_agent.a2a.card import build_card
 from security_agent.a2a.executor import SecurityExecutor
 from security_agent.api.routes_consultas import create_router
@@ -34,7 +33,7 @@ Especialista em **Segurança da Informação** do atendimento multiagente.
 def create_app(
     settings: SecurityAgentSettings | None = None, *, llm: LLMClient | None = None
 ) -> FastAPI:
-    settings = settings or SecurityAgentSettings()  # type: ignore[call-arg]
+    settings = settings or SecurityAgentSettings()
     llm_client: LLMClient = llm or OpenAIClient(settings)
     service = SecurityService(llm_client)
     api_key = settings.a2a_api_key.get_secret_value()
