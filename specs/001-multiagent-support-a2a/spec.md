@@ -320,7 +320,7 @@ cada um dos três agentes e executar uma pergunta de exemplo pela documentação
 - **Modelo de IA**: o cliente especificou o modelo `chatgpt-6-luna`; a constituição do projeto
   cita `gpt-6-luna`. Assume-se que se trata do mesmo modelo e que o identificador exato será
   definido por configuração, sem impacto no código. A constituição deve ser alinhada caso o nome
-  correto seja `chatgpt-6-luna`.
+  correto seja `chatgpt-6-luna`. **Resolvido (2026-12-14)**: o identificador aceito pela API é `gpt-6-luna` (padrão de `OPENAI_MODEL`); constituição emendada para 1.0.1.
 - **Atendimento sem estado (single-turn)**: cada pergunta é tratada de forma independente; não há
   histórico de conversa entre requisições na v1.
 - **Sem autenticação de usuário final na v1**: o nome é informado pelo usuário e usado apenas para

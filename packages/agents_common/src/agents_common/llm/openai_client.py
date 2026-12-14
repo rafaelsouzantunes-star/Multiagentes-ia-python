@@ -139,10 +139,13 @@ class OpenAIClient:
             return await self._client.responses.create(**kwargs)
         except openai.BadRequestError as exc:
             # Alguns modelos não aceitam ``temperature``: desliga e tenta de novo uma vez.
-            if self._temperature is not None and "temperature" in str(exc).lower():
-                logger.warning("llm_temperature_nao_suportada", modelo=self._model)
-                self._temperature = None
-                kwargs.pop("temperature", None)
+            # Decide pelo que *esta* chamada enviou: em chamadas concorrentes, outra pode já
+            # ter desligado ``self._temperature`` antes deste erro chegar.
+            if "temperature" in kwargs and "temperature" in str(exc).lower():
+                if self._temperature is not None:
+                    logger.warning("llm_temperature_nao_suportada", modelo=self._model)
+                    self._temperature = None
+                kwargs.pop("temperature")
                 return await self._client.responses.create(**kwargs)
             raise
 

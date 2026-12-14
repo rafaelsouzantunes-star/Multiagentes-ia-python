@@ -1,6 +1,16 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Versão: 1.0.0 → 1.0.1 (2026-12-14)
+Tipo de bump: PATCH — esclarecimento, sem mudança de princípio.
+- Princípio IV: confirmado que o identificador do modelo aceito pela API da OpenAI é
+  `gpt-6-luna` (chamada real bem-sucedida em 2026-12-14). A grafia `chatgpt-6-luna`, usada
+  no pedido original da feature 001, refere-se ao mesmo modelo e não deve ser usada como
+  valor de `OPENAI_MODEL`. Documentos da feature 001 alinhados.
+- O modelo não aceita o parâmetro `temperature`; o cliente de integração o omite
+  automaticamente (permanece configurável para outros modelos).
+
+Histórico anterior:
 Versão: (template não preenchido) → 1.0.0
 Tipo de bump: MAJOR inicial — primeira ratificação da constituição do projeto.
 
@@ -96,6 +106,9 @@ permite substituir ou evoluir agentes sem reescrever os demais.
 
 Todos os agentes MUST usar a **API da OpenAI** com o modelo **`gpt-6-luna`** para raciocínio
 e geração.
+
+> Esclarecimento (1.0.1): `gpt-6-luna` é o identificador confirmado na API. Referências a
+> `chatgpt-6-luna` em pedidos de negócio designam o mesmo modelo.
 
 - O identificador do modelo, a chave de API e parâmetros (temperatura, max tokens, timeout)
   MUST ser configuráveis via variáveis de ambiente; MUST NOT ser fixados no código.
@@ -218,4 +231,4 @@ deploy independente preserva a autonomia de cada agente.
 - Uma revisão de conformidade completa SHOULD ocorrer a cada nova feature principal ou
   release.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.0.1 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-14

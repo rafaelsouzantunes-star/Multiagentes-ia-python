@@ -218,4 +218,4 @@ components:
         skills:
           type: array
           items: { type: string }
-        ultima_verificacao: { type: string, format: date-time }
+        ultima_verificacao: { type: [string, 'null'], format: date-time, description: 'null enquanto o card ainda não foi buscado (desconhecido)' }

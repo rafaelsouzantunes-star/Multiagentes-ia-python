@@ -1,7 +1,7 @@
 """OpenAIClient com transporte HTTP simulado (o SDK ``openai`` usa ``httpx2``)."""
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 import httpx2
@@ -48,7 +48,11 @@ def _response(text: str, status: str = "completed") -> dict[str, Any]:
     }
 
 
-def _client(handler: Callable[[httpx2.Request], httpx2.Response], **overrides: Any) -> OpenAIClient:
+def _client(
+    handler: Callable[[httpx2.Request], httpx2.Response]
+    | Callable[[httpx2.Request], Coroutine[None, None, httpx2.Response]],
+    **overrides: Any,
+) -> OpenAIClient:
     settings = BaseAgentSettings.model_validate({"OPENAI_APIKEY": "sk-test", **overrides})
     sdk = openai.AsyncOpenAI(
         api_key="sk-test",
@@ -156,6 +160,30 @@ async def test_drops_temperature_when_model_rejects_it() -> None:
     out, _ = await _client(rec).generate_structured("s", "u", Saida)
     assert out.valor == 2
     assert "temperature" not in rec.requests[1]
+
+
+async def test_drops_temperature_for_concurrent_calls() -> None:
+    """Chamadas paralelas que recebem o 400 juntas devem todas refazer sem temperatura."""
+    import asyncio
+
+    gate = asyncio.Event()
+    sent: list[dict[str, Any]] = []
+
+    async def handler(request: httpx2.Request) -> httpx2.Response:
+        body = json.loads(request.content)
+        sent.append(body)
+        if "temperature" in body:
+            if sum("temperature" in b for b in sent) >= 3:
+                gate.set()
+            await gate.wait()  # garante que as 3 recebam o erro "ao mesmo tempo"
+            return httpx2.Response(
+                400, json={"error": {"message": "Unsupported parameter: 'temperature'"}}
+            )
+        return _ok({"categoria": "a", "valor": 3})
+
+    client = _client(handler)
+    results = await asyncio.gather(*(client.generate_structured("s", "u", Saida) for _ in range(3)))
+    assert [out.valor for out, _ in results] == [3, 3, 3]
 
 
 async def test_fake_client_programmable() -> None:

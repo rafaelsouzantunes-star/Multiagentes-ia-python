@@ -138,6 +138,10 @@ components:
       properties:
         pergunta: { type: string, minLength: 1, maxLength: 2000 }
         nome_usuario: { type: string, minLength: 1, maxLength: 100 }
+        skill_sugerida:
+          type: string
+          maxLength: 60
+          description: Dica de skill (a2a-protocol.md §4); o especialista pode ignorá-la.
     ResultadoEspecialista:
       type: object
       required: [no_dominio, resposta, proximos_passos, confianca]
@@ -149,6 +153,10 @@ components:
           maxItems: 5
           items: { type: string }
         confianca: { type: string, enum: [alta, media, baixa] }
+        pedido_recusado:
+          type: boolean
+          default: false
+          description: Extensão (a2a-protocol.md §9) — pedido recusado por ser malicioso.
     RespostaConsulta:
       type: object
       required: [task_id, estado, resultado]

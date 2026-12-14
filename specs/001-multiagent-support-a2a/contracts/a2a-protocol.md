@@ -122,7 +122,7 @@ sequenceDiagram
     participant O as Orquestrador
     participant S as Especialista (A2A server)
     participant E as AgentExecutor
-    participant L as OpenAI (chatgpt-6-luna)
+    participant L as OpenAI (gpt-6-luna)
     O->>S: SendMessage (X-API-Key, A2A-Version, X-Correlation-ID)
     S->>S: autentica + valida mensagem
     S->>E: execute(RequestContext, EventQueue)

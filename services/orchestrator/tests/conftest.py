@@ -5,15 +5,17 @@ from __future__ import annotations
 import unicodedata
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 import httpx
 import pytest
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from agents_common.a2a import A2A_VERSION, A2A_VERSION_HEADER, ResultadoEspecialista
-from agents_common.llm import FakeLLMClient
+from agents_common.llm import FakeLLMClient, LLMClient
+from agents_common.llm.openai_client import OpenAIClient
+from agents_common.settings import BaseAgentSettings
 from commercial_agent.config import CommercialAgentSettings
 from commercial_agent.main import create_app as create_commercial_app
 from orchestrator.config import OrchestratorSettings
@@ -113,6 +115,12 @@ class RouterLLM:
         self, system: str, user: str, model: type[BaseModel]
     ) -> BaseModel | dict[str, Any] | Exception:
         if model is RoutingDecision:
+            if "nenhum especialista está disponível" in system:
+                # Comporta-se como o modelo real: respeita a ordem de responder diretamente.
+                return decision(
+                    "suporte_geral",
+                    resposta="Olá! Posso orientar você diretamente sobre isso.",
+                )
             return self.route(question_of(user))
         if model is RespostaConsolidada:
             return self.consolidation or {
@@ -264,3 +272,49 @@ async def build_system() -> AsyncIterator[Callable[..., Any]]:
 async def system(build_system: Callable[..., Any]) -> System:
     system_: System = await build_system()
     return system_
+
+
+@dataclass(frozen=True)
+class Factories:
+    """Fábricas do conftest expostas aos testes (o conftest não é importável)."""
+
+    security_app: Callable[..., FastAPI] = security_app
+    commercial_app: Callable[..., FastAPI] = commercial_app
+    specialist_llm: Callable[..., FakeLLMClient] = specialist_llm
+    specialist_answer: Callable[[str], dict[str, Any]] = specialist_answer
+    commercial_answer: Callable[[str], dict[str, Any]] = commercial_answer
+    decision: Callable[..., dict[str, Any]] = decision
+    default_route: Callable[[str], dict[str, Any]] = default_route
+    router_llm: Callable[..., RouterLLM] = RouterLLM
+
+
+@pytest.fixture
+def factories() -> Factories:
+    return Factories()
+
+
+# --------------------------------------------------------------------------- live
+class LiveRouter:
+    """Usa o cliente real da OpenAI no lugar do ``RouterLLM`` simulado."""
+
+    def __init__(self, llm: LLMClient) -> None:
+        self.fake = llm
+
+
+@pytest.fixture
+async def live_system(build_system: Callable[..., Any]) -> AsyncIterator[System]:
+    """Os três agentes em processo usando a OpenAI real (testes ``live``)."""
+    try:
+        base = BaseAgentSettings()
+    except ValidationError:
+        pytest.skip("OPENAI_APIKEY não configurada (.env)")
+    llm = OpenAIClient(base)
+    system: System = await build_system(
+        security=security_app(cast(FakeLLMClient, llm)),
+        commercial=commercial_app(cast(FakeLLMClient, llm)),
+        router_llm=cast(RouterLLM, LiveRouter(llm)),
+        a2a_timeout_seconds=40.0,
+        request_deadline_seconds=90.0,
+    )
+    yield system
+    await llm.aclose()

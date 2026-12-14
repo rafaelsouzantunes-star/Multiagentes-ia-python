@@ -7,7 +7,7 @@
 ## Summary
 
 Três serviços Python independentes, cada um uma API FastAPI com Swagger e um agente de IA
-sobre a OpenAI (`chatgpt-6-luna`, configurável):
+sobre a OpenAI (`gpt-6-luna`, configurável):
 
 1. **Orquestrador** (`:8000`) — recebe `{nome, pergunta}` em `POST /v1/atendimentos`,
    classifica a pergunta com uma chamada estruturada ao LLM (que também já produz a resposta
@@ -67,7 +67,7 @@ Nenhum item permaneceu "NEEDS CLARIFICATION" — ver [research.md](research.md) 
 | Stack | Python 3.12, FastAPI+Pydantic, a2a-sdk, openai, pytest, Ruff, mypy, lockfile `uv.lock`, Dockerfile por agente, Compose, docs pt-BR / código em inglês | ✅ |
 
 **Nota de modelo**: a constituição cita `gpt-6-luna`; a spec cita `chatgpt-6-luna`. O
-identificador vem de `OPENAI_MODEL` (padrão `chatgpt-6-luna`), então não há violação de
+identificador vem de `OPENAI_MODEL` (padrão `gpt-6-luna`, confirmado em 2026-12-14 por chamada real à API — ver constituição 1.0.1), então não há violação de
 desenho. Ação recomendada: emenda PATCH na constituição após confirmar o nome oficial.
 
 **Resultado pré-pesquisa**: PASS. **Reavaliação pós-design (Phase 1)**: PASS — os contratos
@@ -121,7 +121,7 @@ flowchart LR
         A2AC -- "SendMessage (A2A v1.0)" --> CA2A
     end
 
-    ROUT & SVC --> OAI[(OpenAI API<br/>chatgpt-6-luna)]
+    ROUT & SVC --> OAI[(OpenAI API<br/>gpt-6-luna)]
     SEXE --> OAI
     CEXE --> OAI
 ```

@@ -59,7 +59,9 @@ class CorrelationIdMiddleware:
         correlation_id = parse_correlation_id(incoming) or str(uuid.uuid4())
 
         token = _correlation_id.set(correlation_id)
-        structlog.contextvars.bind_contextvars(correlation_id=correlation_id)
+        # Guarda os tokens para restaurar o valor anterior (requisições aninhadas no mesmo
+        # contexto, como chamadas ASGI em processo, não podem apagar o ID de quem chamou).
+        log_tokens = structlog.contextvars.bind_contextvars(correlation_id=correlation_id)
         scope.setdefault("state", {})["correlation_id"] = correlation_id
 
         response_started = False
@@ -103,5 +105,5 @@ class CorrelationIdMiddleware:
             )
             await response(scope, receive, send_with_header)
         finally:
-            structlog.contextvars.unbind_contextvars("correlation_id")
+            structlog.contextvars.reset_contextvars(**log_tokens)
             _correlation_id.reset(token)

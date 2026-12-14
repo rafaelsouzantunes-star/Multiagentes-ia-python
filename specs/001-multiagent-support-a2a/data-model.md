@@ -274,7 +274,7 @@ Validado na inicialização; catálogo inválido → `/ready` retorna 503.
 | Variável | Serviço | Padrão | Descrição |
 |----------|---------|--------|-----------|
 | `OPENAI_API_KEY` | todos | — (obrigatória) | credencial OpenAI |
-| `OPENAI_MODEL` | todos | `chatgpt-6-luna` | identificador do modelo |
+| `OPENAI_MODEL` | todos | `gpt-6-luna` | identificador do modelo |
 | `OPENAI_TIMEOUT_SECONDS` | todos | `20` | |
 | `OPENAI_MAX_RETRIES` | todos | `2` | backoff em 429/5xx |
 | `OPENAI_TEMPERATURE` | todos | `0.2` | |

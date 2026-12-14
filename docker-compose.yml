@@ -1,0 +1,78 @@
+# Atendimento multiagente: Orquestrador + Especialistas (Segurança e Comercial) via A2A.
+#
+#   docker compose up --build -d                 # só o Orquestrador publica porta (8000)
+#   docker compose --profile dev up --build -d   # também publica 8001/8002 (Swagger dos especialistas)
+#
+# Segredos vêm do .env (OPENAI_APIKEY, SECURITY_AGENT_API_KEY, COMMERCIAL_AGENT_API_KEY).
+# Os valores de rede abaixo sobrescrevem os de execução local do .env.
+
+x-agent: &agent
+  env_file: .env
+  restart: unless-stopped
+  networks: [agentes]
+
+services:
+  orchestrator:
+    <<: *agent
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    image: multiagentes/orchestrator:1.0.0
+    environment:
+      SPECIALIST_URLS: http://security-agent:8001,http://commercial-agent:8002
+      ORCHESTRATOR_PUBLIC_BASE_URL: http://orchestrator:8000
+      SECURITY_AGENT_API_KEY: ${SECURITY_AGENT_API_KEY:?defina SECURITY_AGENT_API_KEY no .env}
+      COMMERCIAL_AGENT_API_KEY: ${COMMERCIAL_AGENT_API_KEY:?defina COMMERCIAL_AGENT_API_KEY no .env}
+    ports:
+      - "8000:8000"
+    depends_on:
+      security-agent:
+        condition: service_healthy
+      commercial-agent:
+        condition: service_healthy
+
+  security-agent:
+    <<: *agent
+    build:
+      context: .
+      dockerfile: services/security_agent/Dockerfile
+    image: multiagentes/security-agent:1.0.0
+    environment:
+      A2A_API_KEY: ${SECURITY_AGENT_API_KEY:?defina SECURITY_AGENT_API_KEY no .env}
+      SECURITY_AGENT_PUBLIC_BASE_URL: http://security-agent:8001
+
+  commercial-agent:
+    <<: *agent
+    build:
+      context: .
+      dockerfile: services/commercial_agent/Dockerfile
+    image: multiagentes/commercial-agent:1.0.0
+    environment:
+      A2A_API_KEY: ${COMMERCIAL_AGENT_API_KEY:?defina COMMERCIAL_AGENT_API_KEY no .env}
+      COMMERCIAL_AGENT_PUBLIC_BASE_URL: http://commercial-agent:8002
+      CATALOG_PATH: /app/data/catalogo.yaml
+    volumes:
+      - ./services/commercial_agent/data:/app/data:ro
+
+  # ---- perfil dev: publica as portas dos especialistas sem expô-los por padrão ----
+  security-agent-port:
+    image: alpine/socat:latest
+    profiles: [dev]
+    command: tcp-listen:8001,fork,reuseaddr tcp-connect:security-agent:8001
+    ports:
+      - "8001:8001"
+    networks: [agentes]
+    depends_on: [security-agent]
+
+  commercial-agent-port:
+    image: alpine/socat:latest
+    profiles: [dev]
+    command: tcp-listen:8002,fork,reuseaddr tcp-connect:commercial-agent:8002
+    ports:
+      - "8002:8002"
+    networks: [agentes]
+    depends_on: [commercial-agent]
+
+networks:
+  agentes:
+    name: multiagentes

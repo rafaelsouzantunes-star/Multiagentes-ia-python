@@ -10,7 +10,7 @@ Guia para subir os três agentes e validar os cenários da spec. Contratos de re
 ## Pré-requisitos
 
 - Docker Desktop (Compose v2) **ou** Python 3.12 + [uv](https://docs.astral.sh/uv/)
-- Chave da OpenAI com acesso ao modelo configurado (`chatgpt-6-luna`)
+- Chave da OpenAI com acesso ao modelo configurado (`gpt-6-luna`)
 - Portas 8000–8002 livres
 
 ## 1. Configurar
