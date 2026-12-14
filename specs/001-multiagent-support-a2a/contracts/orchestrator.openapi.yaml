@@ -29,11 +29,11 @@ paths:
             schema: { $ref: '#/components/schemas/SolicitacaoAtendimento' }
             examples:
               suporte:
-                value: { nome: Maria, pergunta: Como redefino minha senha do portal? }
+                value: { nome: Maria, pergunta: "Como redefino minha senha do portal?" }
               seguranca:
-                value: { nome: João, pergunta: Os dados dos meus clientes são criptografados? }
+                value: { nome: João, pergunta: "Os dados dos meus clientes são criptografados?" }
               comercial:
-                value: { nome: Ana, pergunta: Quais planos vocês oferecem para o ERP? }
+                value: { nome: Ana, pergunta: "Quais planos vocês oferecem para o ERP?" }
       responses:
         '200':
           description: |

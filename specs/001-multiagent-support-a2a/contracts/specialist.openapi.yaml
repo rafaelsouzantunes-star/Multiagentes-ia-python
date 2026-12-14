@@ -37,7 +37,7 @@ paths:
       tags: [a2a]
       operationId: a2aJsonRpc
       summary: Endpoint JSON-RPC 2.0 do A2A (SendMessage, GetTask, CancelTask)
-      description: Ver `a2a-protocol.md`. Requer cabeçalhos `X-API-Key` e `A2A-Version: 1.0`.
+      description: "Ver `a2a-protocol.md`. Requer cabeçalhos `X-API-Key` e `A2A-Version: 1.0`."
       security:
         - ApiKeyAuth: []
       parameters:

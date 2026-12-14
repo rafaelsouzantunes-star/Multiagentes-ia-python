@@ -167,3 +167,20 @@ sequenceDiagram
 | `TaskNotFoundError` | `GetTask`/`CancelTask` com id inexistente | ignorar |
 | `TaskNotCancelableError` | cancelar tarefa terminal | ignorar |
 | `-32603` Internal error | falha inesperada | `FAILED`, retentativa 1× |
+
+## 9. Serialização verificada no `a2a-sdk` 1.4.1 (T027)
+
+Conferido em teste real (servidor + cliente do SDK em processo). Divergências em relação aos
+exemplos originais e como ficaram:
+
+| Item | Formato real (A2A v1.0 / SDK 1.4.1) | Ajuste |
+|------|-------------------------------------|--------|
+| Estados de tarefa | `TASK_STATE_COMPLETED`, `TASK_STATE_REJECTED`, ... | igual ao exemplo §5 |
+| Papel da mensagem | `ROLE_USER` / `ROLE_AGENT` | igual ao exemplo §4 |
+| `parts` | `{"text": ...}` e `{"data": {...}}`; `mediaType` é opcional | sem mudança |
+| Números em `data` | `DataPart` usa `google.protobuf.Struct`: inteiros viram `float` (`1` → `1.0`) | o Orquestrador converte com `int()` (ex.: `llm_tokens`) |
+| Esquema de segurança do card | `securitySchemes.apiKey.apiKeySecurityScheme = {"location": "header", "name": "X-API-Key"}` | `agent-card.schema.json` e cards de referência atualizados |
+| Requisito de segurança do card | `securityRequirements: [{"schemes": {"apiKey": {}}}]` (não existe mais `security`) | idem |
+| Cabeçalho `A2A-Version` ausente | JSON-RPC `error.code = -32009` (`VERSION_NOT_SUPPORTED`), HTTP 200 | validado pelo próprio SDK |
+| Motivo de rejeição | `task.metadata.motivo_rejeicao` = `fora_do_dominio` \| `pedido_recusado` | extensão do projeto, usada pelo Orquestrador para distinguir os dois casos de `REJECTED` (§6) |
+| `ResultadoEspecialista.pedido_recusado` | booleano opcional (padrão `false`) | extensão compatível do artefato |

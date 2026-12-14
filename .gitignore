@@ -1,8 +1,27 @@
+# Segredos
 .env
+.env.*
+!.env.example
+
+# Python
 .venv/
+venv/
 __pycache__/
 *.pyc
+*.egg-info/
+dist/
+build/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+
+# Ferramentas / SO
 .claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

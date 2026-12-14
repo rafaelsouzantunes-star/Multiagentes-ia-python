@@ -38,16 +38,16 @@ independentes.
 
 **Purpose**: inicializar monorepo, ferramentas e esqueletos dos três serviços
 
-- [ ] T001 Criar a árvore de diretórios do plan.md (packages/agents_common, services/orchestrator, services/security_agent, services/commercial_agent, tests/e2e, tests/datasets) com `__init__.py` em cada pacote `src/`
-- [ ] T002 Criar o `pyproject.toml` raiz como uv workspace (membros: packages/agents_common e os 3 serviços), `requires-python = ">=3.12"`, e configuração de Ruff (lint+format), mypy `--strict` e pytest (`asyncio_mode = "auto"`, marcador `live` desabilitado por padrão) em pyproject.toml
-- [ ] T003 [P] Criar packages/agents_common/pyproject.toml com dependências: pydantic>=2, pydantic-settings, openai, structlog, httpx, tenacity, fastapi, a2a-sdk[fastapi]~=1.4
-- [ ] T004 [P] Criar services/orchestrator/pyproject.toml dependendo de agents_common, fastapi, uvicorn[standard], a2a-sdk[fastapi]~=1.4, httpx, tenacity; extras de teste: pytest, pytest-asyncio, respx, schemathesis, jsonschema
-- [ ] T005 [P] Criar services/security_agent/pyproject.toml (mesmas dependências base do T004)
-- [ ] T006 [P] Criar services/commercial_agent/pyproject.toml (dependências do T004 + pyyaml)
-- [ ] T007 Gerar `uv.lock` com `uv sync --all-packages` e confirmar que resolve (depende de T002–T006)
-- [ ] T008 [P] Criar .env.example com todas as variáveis da tabela "Configuração" de data-model.md, sem valores reais de segredos
-- [ ] T009 [P] Criar .gitignore (.env, .venv, __pycache__, .mypy_cache, .pytest_cache, .ruff_cache) e .dockerignore
-- [ ] T010 [P] Criar Makefile com alvos `lint`, `format`, `typecheck`, `test`, `test-live`, `up`, `down` usando `uv run`
+- [X] T001 Criar a árvore de diretórios do plan.md (packages/agents_common, services/orchestrator, services/security_agent, services/commercial_agent, tests/e2e, tests/datasets) com `__init__.py` em cada pacote `src/`
+- [X] T002 Criar o `pyproject.toml` raiz como uv workspace (membros: packages/agents_common e os 3 serviços), `requires-python = ">=3.12"`, e configuração de Ruff (lint+format), mypy `--strict` e pytest (`asyncio_mode = "auto"`, marcador `live` desabilitado por padrão) em pyproject.toml
+- [X] T003 [P] Criar packages/agents_common/pyproject.toml com dependências: pydantic>=2, pydantic-settings, openai, structlog, httpx, tenacity, fastapi, a2a-sdk[fastapi]~=1.4
+- [X] T004 [P] Criar services/orchestrator/pyproject.toml dependendo de agents_common, fastapi, uvicorn[standard], a2a-sdk[fastapi]~=1.4, httpx, tenacity; extras de teste: pytest, pytest-asyncio, respx, schemathesis, jsonschema
+- [X] T005 [P] Criar services/security_agent/pyproject.toml (mesmas dependências base do T004)
+- [X] T006 [P] Criar services/commercial_agent/pyproject.toml (dependências do T004 + pyyaml)
+- [X] T007 Gerar `uv.lock` com `uv sync --all-packages` e confirmar que resolve (depende de T002–T006)
+- [X] T008 [P] Criar .env.example com todas as variáveis da tabela "Configuração" de data-model.md, sem valores reais de segredos
+- [X] T009 [P] Criar .gitignore (.env, .venv, __pycache__, .mypy_cache, .pytest_cache, .ruff_cache) e .dockerignore
+- [X] T010 [P] Criar Makefile com alvos `lint`, `format`, `typecheck`, `test`, `test-live`, `up`, `down` usando `uv run`
 
 ---
 
@@ -59,26 +59,26 @@ independentes.
 
 ### Testes da fundação (escrever primeiro)
 
-- [ ] T011 [P] Teste unitário de BaseAgentSettings (carga de OPENAI_* com padrões, `OPENAI_MODEL` padrão `chatgpt-6-luna`, erro se `OPENAI_API_KEY` ausente) em packages/agents_common/tests/test_settings.py
-- [ ] T012 [P] Teste unitário de ProblemDetails e handlers (422 com `errors[]`, 500 sem detalhes internos, `application/problem+json`, `correlation_id` presente) em packages/agents_common/tests/test_errors.py
-- [ ] T013 [P] Teste unitário do middleware de correlação (gera UUID se ausente/ inválido, reaproveita `X-Correlation-ID` válido, devolve no response, vincula ao contexto do structlog) e da redação de PII em packages/agents_common/tests/test_observability.py
-- [ ] T014 [P] Teste unitário do OpenAIClient (retentativa em 429/5xx com backoff, sem retentativa em 400, timeout, validação da saída estruturada contra modelo Pydantic, registro de tokens a partir de `usage`) com transporte HTTP simulado via respx em packages/agents_common/tests/test_llm_client.py
-- [ ] T015 [P] Teste unitário da dependência de autenticação `X-API-Key` (ausente → 401, inválida → 401, válida → passa; comparação em tempo constante) em packages/agents_common/tests/test_a2a_auth.py
-- [ ] T016 [P] Teste unitário das rotas /health e /ready reutilizáveis (ready retorna 503 quando algum check registrado falha) em packages/agents_common/tests/test_health.py
+- [X] T011 [P] Teste unitário de BaseAgentSettings (carga de OPENAI_* com padrões, `OPENAI_MODEL` padrão `chatgpt-6-luna`, erro se `OPENAI_API_KEY` ausente) em packages/agents_common/tests/test_settings.py
+- [X] T012 [P] Teste unitário de ProblemDetails e handlers (422 com `errors[]`, 500 sem detalhes internos, `application/problem+json`, `correlation_id` presente) em packages/agents_common/tests/test_errors.py
+- [X] T013 [P] Teste unitário do middleware de correlação (gera UUID se ausente/ inválido, reaproveita `X-Correlation-ID` válido, devolve no response, vincula ao contexto do structlog) e da redação de PII em packages/agents_common/tests/test_observability.py
+- [X] T014 [P] Teste unitário do OpenAIClient (retentativa em 429/5xx com backoff, sem retentativa em 400, timeout, validação da saída estruturada contra modelo Pydantic, registro de tokens a partir de `usage`) com transporte HTTP simulado via respx em packages/agents_common/tests/test_llm_client.py
+- [X] T015 [P] Teste unitário da dependência de autenticação `X-API-Key` (ausente → 401, inválida → 401, válida → passa; comparação em tempo constante) em packages/agents_common/tests/test_a2a_auth.py
+- [X] T016 [P] Teste unitário das rotas /health e /ready reutilizáveis (ready retorna 503 quando algum check registrado falha) em packages/agents_common/tests/test_health.py
 
 ### Implementação da fundação
 
-- [ ] T017 [P] Implementar BaseAgentSettings (pydantic-settings) com OPENAI_API_KEY, OPENAI_MODEL, OPENAI_TIMEOUT_SECONDS, OPENAI_MAX_RETRIES, OPENAI_TEMPERATURE, OPENAI_MAX_OUTPUT_TOKENS, LOG_LEVEL conforme a tabela "Configuração" de data-model.md em packages/agents_common/src/agents_common/settings.py
-- [ ] T018 [P] Implementar ProblemDetails (data-model.md ProblemDetails.type, ProblemDetails.title, ProblemDetails.status, ProblemDetails.detail, ProblemDetails.instance, ProblemDetails.correlation_id, ProblemDetails.errors) e exception handlers FastAPI (validation, unauthorized, not-found, rate-limited, internal, upstream-unavailable) em packages/agents_common/src/agents_common/errors/problem.py
-- [ ] T019 [P] Implementar configuração do structlog em JSON (campos nível, agente, timestamp, correlation_id), middleware ASGI de `X-Correlation-ID` e utilitário de redação (nome/pergunta → tamanho + hash curto) em packages/agents_common/src/agents_common/observability/
-- [ ] T020 [P] Definir a interface `LLMClient` (Protocol) com `generate_structured(system_prompt, user_content, output_model) -> (model, usage)` e `FakeLLMClient` programável (respostas fixas, exceções, latência) em packages/agents_common/src/agents_common/llm/base.py e packages/agents_common/src/agents_common/llm/fake.py
-- [ ] T021 Implementar `OpenAIClient` (SDK `openai` async, Responses API + Structured Outputs, timeout, tenacity com backoff em 429/5xx, log de latência e tokens, delimitação do conteúdo do usuário como dado não confiável) em packages/agents_common/src/agents_common/llm/openai_client.py (depende de T017, T019, T020)
-- [ ] T022 [P] Implementar dependência FastAPI de API key (`X-API-Key`, `hmac.compare_digest`) e constantes A2A (`A2A_VERSION="1.0"`, cabeçalhos) em packages/agents_common/src/agents_common/a2a/auth.py
-- [ ] T023 [P] Implementar construtor de Agent Card a partir de settings + lista de skills (A2A v1.0: `supportedInterfaces` JSONRPC 1.0, `capabilities` streaming/push false, `securitySchemes.apiKey`) usando os tipos do a2a-sdk, cumprindo data-model.md AgentCard.version e AgentCard.skills, em packages/agents_common/src/agents_common/a2a/card.py
-- [ ] T024 [P] Implementar router reutilizável de /health e /ready com registro de checks em packages/agents_common/src/agents_common/health.py
-- [ ] T025 Criar fábrica `create_base_app(settings, agent_name)` que aplica logging, middleware de correlação, handlers de erro e rotas de health, com título/versão do OpenAPI e Swagger em `/docs`, em packages/agents_common/src/agents_common/app.py (depende de T018, T019, T024)
-- [ ] T026 [P] Copiar contracts/agent-card.schema.json para packages/agents_common/src/agents_common/a2a/agent-card.schema.json e implementar `validate_agent_card(dict)` com jsonschema em packages/agents_common/src/agents_common/a2a/validation.py
-- [ ] T027 Verificar o formato JSON real do A2A v1.0 no a2a-sdk instalado (enums de estado/role, forma dos `parts`) e corrigir os exemplos em specs/001-multiagent-support-a2a/contracts/a2a-protocol.md caso divirjam (ponto em aberto do plan.md)
+- [X] T017 [P] Implementar BaseAgentSettings (pydantic-settings) com OPENAI_API_KEY, OPENAI_MODEL, OPENAI_TIMEOUT_SECONDS, OPENAI_MAX_RETRIES, OPENAI_TEMPERATURE, OPENAI_MAX_OUTPUT_TOKENS, LOG_LEVEL conforme a tabela "Configuração" de data-model.md em packages/agents_common/src/agents_common/settings.py
+- [X] T018 [P] Implementar ProblemDetails (data-model.md ProblemDetails.type, ProblemDetails.title, ProblemDetails.status, ProblemDetails.detail, ProblemDetails.instance, ProblemDetails.correlation_id, ProblemDetails.errors) e exception handlers FastAPI (validation, unauthorized, not-found, rate-limited, internal, upstream-unavailable) em packages/agents_common/src/agents_common/errors/problem.py
+- [X] T019 [P] Implementar configuração do structlog em JSON (campos nível, agente, timestamp, correlation_id), middleware ASGI de `X-Correlation-ID` e utilitário de redação (nome/pergunta → tamanho + hash curto) em packages/agents_common/src/agents_common/observability/
+- [X] T020 [P] Definir a interface `LLMClient` (Protocol) com `generate_structured(system_prompt, user_content, output_model) -> (model, usage)` e `FakeLLMClient` programável (respostas fixas, exceções, latência) em packages/agents_common/src/agents_common/llm/base.py e packages/agents_common/src/agents_common/llm/fake.py
+- [X] T021 Implementar `OpenAIClient` (SDK `openai` async, Responses API + Structured Outputs, timeout, tenacity com backoff em 429/5xx, log de latência e tokens, delimitação do conteúdo do usuário como dado não confiável) em packages/agents_common/src/agents_common/llm/openai_client.py (depende de T017, T019, T020)
+- [X] T022 [P] Implementar dependência FastAPI de API key (`X-API-Key`, `hmac.compare_digest`) e constantes A2A (`A2A_VERSION="1.0"`, cabeçalhos) em packages/agents_common/src/agents_common/a2a/auth.py
+- [X] T023 [P] Implementar construtor de Agent Card a partir de settings + lista de skills (A2A v1.0: `supportedInterfaces` JSONRPC 1.0, `capabilities` streaming/push false, `securitySchemes.apiKey`) usando os tipos do a2a-sdk, cumprindo data-model.md AgentCard.version e AgentCard.skills, em packages/agents_common/src/agents_common/a2a/card.py
+- [X] T024 [P] Implementar router reutilizável de /health e /ready com registro de checks em packages/agents_common/src/agents_common/health.py
+- [X] T025 Criar fábrica `create_base_app(settings, agent_name)` que aplica logging, middleware de correlação, handlers de erro e rotas de health, com título/versão do OpenAPI e Swagger em `/docs`, em packages/agents_common/src/agents_common/app.py (depende de T018, T019, T024)
+- [X] T026 [P] Copiar contracts/agent-card.schema.json para packages/agents_common/src/agents_common/a2a/agent-card.schema.json e implementar `validate_agent_card(dict)` com jsonschema em packages/agents_common/src/agents_common/a2a/validation.py
+- [X] T027 Verificar o formato JSON real do A2A v1.0 no a2a-sdk instalado (enums de estado/role, forma dos `parts`) e corrigir os exemplos em specs/001-multiagent-support-a2a/contracts/a2a-protocol.md caso divirjam (ponto em aberto do plan.md)
 
 **Checkpoint**: `make lint typecheck test` verde no pacote comum — histórias podem começar
 
