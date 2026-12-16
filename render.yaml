@@ -1,7 +1,7 @@
 # Blueprint do Render: um Web Service no plano gratuito (sem banco: a v1 não persiste dados).
 services:
   - type: web
-    name: multiagentes-ia-python
+    name: multiagentes-atendimento-a2a
     runtime: docker
     plan: free
     branch: main
