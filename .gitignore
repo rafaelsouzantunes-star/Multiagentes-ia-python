@@ -25,3 +25,10 @@ htmlcov/
 Thumbs.db
 *.tmp
 *.swp
+
+# Frontend (apps/chat-web)
+node_modules/
+apps/chat-web/dist/
+apps/chat-web/coverage/
+apps/chat-web/playwright-report/
+apps/chat-web/test-results/

@@ -16,3 +16,10 @@ tests/
 *.log
 Dockerfile*
 docker-compose*.yml
+
+# Frontend: o código entra só na imagem do Render (deploy/render); artefatos locais, nunca.
+**/node_modules/
+apps/chat-web/dist/
+apps/chat-web/coverage/
+apps/chat-web/playwright-report/
+apps/chat-web/test-results/

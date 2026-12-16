@@ -1,6 +1,6 @@
 # Atendimento multiagente: Orquestrador + Especialistas (Segurança e Comercial) via A2A.
 #
-#   docker compose up --build -d                 # só o Orquestrador publica porta (8000)
+#   docker compose up --build -d                 # chat web (8080) e Orquestrador (8000)
 #   docker compose --profile dev up --build -d   # também publica 8001/8002 (Swagger dos especialistas)
 #
 # Segredos vêm do .env (OPENAI_APIKEY, SECURITY_AGENT_API_KEY, COMMERCIAL_AGENT_API_KEY).
@@ -53,6 +53,23 @@ services:
       CATALOG_PATH: /app/data/catalogo.yaml
     volumes:
       - ./services/commercial_agent/data:/app/data:ro
+
+  # ---- interface web (feature 002): SPA + proxy /api -> Orquestrador ----
+  chat-web:
+    build:
+      context: apps/chat-web
+    image: multiagentes/chat-web:1.0.0
+    restart: unless-stopped
+    environment:
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      # Opcional: se o Orquestrador exigir chave, o proxy a injeta (nunca chega ao navegador).
+      ORCHESTRATOR_API_KEY: ${ORCHESTRATOR_API_KEY:-}
+    ports:
+      - "8080:8080"
+    networks: [agentes]
+    depends_on:
+      orchestrator:
+        condition: service_healthy
 
   # ---- perfil dev: publica as portas dos especialistas sem expô-los por padrão ----
   security-agent-port:
