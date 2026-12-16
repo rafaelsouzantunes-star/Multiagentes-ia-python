@@ -1,0 +1,16 @@
+# Blueprint do Render: um Web Service no plano gratuito (sem banco: a v1 não persiste dados).
+services:
+  - type: web
+    name: multiagentes-ia-python
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off" # quem publica é o GitHub Actions (job DEPLOY)
+    envVars:
+      - key: OPENAI_APIKEY
+        sync: false # valor informado no painel do Render
+      - key: OPENAI_MODEL
+        value: gpt-6-luna
