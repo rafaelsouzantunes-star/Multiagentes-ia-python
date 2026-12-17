@@ -1,0 +1,4 @@
+# Scripts e templates copiados para imagens Linux precisam de LF.
+*.sh text eol=lf
+*.template text eol=lf
+*.conf text eol=lf

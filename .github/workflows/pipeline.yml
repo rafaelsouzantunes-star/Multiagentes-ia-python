@@ -1,0 +1,107 @@
+name: pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  # Em main, um deploy em andamento termina antes do próximo.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  TESTS:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/chat-web/package-lock.json
+      - name: Dependências
+        run: |
+          uv sync --all-packages --frozen
+          npm --prefix apps/chat-web ci --no-audit --no-fund
+      - name: Lint
+        run: make lint
+      - name: Tipos
+        run: make typecheck
+      - name: Testes (OpenAI simulada)
+        run: make test
+
+  BUILD:
+    needs: TESTS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Imagens do Docker Compose
+        run: |
+          # Valores fictícios: servem só para o Compose resolver as variáveis obrigatórias.
+          cp .env.example .env
+          SECURITY_AGENT_API_KEY=ci COMMERCIAL_AGENT_API_KEY=ci docker compose build
+      - name: Imagem do Render
+        run: docker build -f deploy/render/Dockerfile -t multiagentes/render:ci .
+      - name: Smoke test da imagem do Render
+        run: |
+          docker run -d --name app --memory=512m -p 10000:10000 \
+            -e OPENAI_APIKEY=chave-ficticia-ci -e RENDER_GIT_COMMIT="$GITHUB_SHA" multiagentes/render:ci
+          for _ in $(seq 60); do
+            curl -fsS http://localhost:10000/api/health >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fsS http://localhost:10000/ | grep -q '<div id="root">'
+          curl -fsS http://localhost:10000/version.txt | grep -qx "$GITHUB_SHA"
+          curl -fsS http://localhost:10000/api/ready | tee /dev/stderr | grep -q '"especialistas":"ok"'
+      - name: Logs do container
+        if: failure()
+        run: docker logs app || true
+
+  DEPLOY:
+    needs: BUILD
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: production
+      url: ${{ vars.RENDER_APP_URL }}
+    steps:
+      - name: Acionar o Deploy Hook do Render
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ] || [ -z "$APP_URL" ]; then
+            echo "::error::Configure o secret RENDER_DEPLOY_HOOK_URL e a variável RENDER_APP_URL."
+            exit 1
+          fi
+          # A URL do hook é secreta: nunca é impressa, nem em caso de erro.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "${DEPLOY_HOOK}&ref=${GITHUB_SHA}" || true)
+          echo "Render respondeu HTTP $code"
+          case "$code" in 200 | 201 | 202) ;; *) exit 1 ;; esac
+      - name: Validar a versão publicada
+        env:
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+        run: |
+          for _ in $(seq 120); do
+            live=$(curl -fsS -m 60 "$APP_URL/version.txt" 2>/dev/null || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              curl -fsS -m 60 "$APP_URL/api/health"
+              curl -fsS -m 60 "$APP_URL/api/ready" | tee /dev/stderr | grep -q '"especialistas":"ok"'
+              echo "Publicado: $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::O commit $GITHUB_SHA não entrou no ar a tempo; veja os logs no painel do Render."
+          exit 1

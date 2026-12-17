@@ -1,0 +1,20 @@
+[project]
+name = "agents-common"
+version = "1.0.0"
+description = "Infraestrutura comum dos agentes: settings, LLM, logging, erros, health e A2A"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "openai>=1.60",
+    "structlog>=24.4",
+    "httpx>=0.28",
+    "tenacity>=9.0",
+    "fastapi>=0.115",
+    "a2a-sdk[fastapi]~=1.4",
+    "jsonschema>=4.23",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.20"]
+build-backend = "uv_build"

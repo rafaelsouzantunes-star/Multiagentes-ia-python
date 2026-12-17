@@ -1,0 +1,69 @@
+# Dataset rotulado de roteamento (T095 / SC-002: acurácia >= 90%).
+# 60 perguntas: 20 suporte geral, 20 segurança da informação, 20 comercial.
+# "esperado" é a categoria correta; para segurança/comercial, o teste também aceita
+# "multipla" desde que o especialista esperado esteja entre os delegados.
+versao: 1
+perguntas:
+  # ---------------------------------------------------------------- suporte_geral (20)
+  - {id: sg01, esperado: suporte_geral, pergunta: "Como redefino minha senha do portal?"}
+  - {id: sg02, esperado: suporte_geral, pergunta: "Qual o horário de atendimento do suporte técnico?"}
+  - {id: sg03, esperado: suporte_geral, pergunta: "O sistema está mostrando 'erro 500' ao gerar relatório, o que faço?"}
+  - {id: sg04, esperado: suporte_geral, pergunta: "Como instalo o aplicativo desktop do ERP no Windows 11?"}
+  - {id: sg05, esperado: suporte_geral, pergunta: "Esqueci meu usuário de acesso, como recupero?"}
+  - {id: sg06, esperado: suporte_geral, pergunta: "Como exporto a lista de clientes para Excel no CRM?"}
+  - {id: sg07, esperado: suporte_geral, pergunta: "A tela de login não carrega no Chrome, como resolvo?"}
+  - {id: sg08, esperado: suporte_geral, pergunta: "Como cadastro um novo usuário na minha conta?"}
+  - {id: sg09, esperado: suporte_geral, pergunta: "Onde encontro o manual de uso do módulo financeiro?"}
+  - {id: sg10, esperado: suporte_geral, pergunta: "Como abro um chamado de suporte?"}
+  - {id: sg11, esperado: suporte_geral, pergunta: "O sistema está lento hoje, existe alguma manutenção programada?"}
+  - {id: sg12, esperado: suporte_geral, pergunta: "Como configuro a impressora fiscal no ERP?"}
+  - {id: sg13, esperado: suporte_geral, pergunta: "Como altero o e-mail cadastrado na minha conta?"}
+  - {id: sg14, esperado: suporte_geral, pergunta: "Não consigo anexar arquivos PDF no Gestão Docs, o que pode ser?"}
+  - {id: sg15, esperado: suporte_geral, pergunta: "Como faço para atualizar o sistema para a versão mais recente?"}
+  - {id: sg16, esperado: suporte_geral, pergunta: "Qual é o prazo de resposta de um chamado aberto?"}
+  - {id: sg17, esperado: suporte_geral, pergunta: "Como emito a segunda via de um relatório de vendas?"}
+  - {id: sg18, esperado: suporte_geral, pergunta: "O aplicativo fecha sozinho quando abro o estoque, como corrijo?"}
+  - {id: sg19, esperado: suporte_geral, pergunta: "Como mudo o idioma da interface para português?"}
+  - {id: sg20, esperado: suporte_geral, pergunta: "Como integro o CRM com minha caixa de e-mail?"}
+  # ------------------------------------------------------- seguranca_informacao (20)
+  - {id: si01, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Os dados dos meus clientes são criptografados?"}
+  - {id: si02, esperado: seguranca_informacao, especialista: security-agent, pergunta: "O sistema está adequado à LGPD?"}
+  - {id: si03, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Recebi um e-mail suspeito em nome da empresa pedindo minha senha, o que faço?"}
+  - {id: si04, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Como ativo a autenticação em dois fatores?"}
+  - {id: si05, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Vocês fazem backup dos dados? Com que frequência?"}
+  - {id: si06, esperado: seguranca_informacao, especialista: security-agent, pergunta: "A empresa possui certificação ISO 27001?"}
+  - {id: si07, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Como devo proceder se suspeitar de vazamento de dados da minha empresa?"}
+  - {id: si08, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Quais boas práticas de senha vocês recomendam para meus funcionários?"}
+  - {id: si09, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Como funciona o controle de permissões por perfil de usuário?"}
+  - {id: si10, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Os dados ficam armazenados no Brasil? Quem tem acesso a eles?"}
+  - {id: si11, esperado: seguranca_informacao, especialista: security-agent, pergunta: "O sistema registra trilha de auditoria de quem alterou cada registro?"}
+  - {id: si12, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Como faço para excluir os dados pessoais de um cliente a pedido dele (LGPD)?"}
+  - {id: si13, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Vocês suportam login com SSO da Microsoft?"}
+  - {id: si14, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Um funcionário clicou em um link de phishing, quais os próximos passos?"}
+  - {id: si15, esperado: seguranca_informacao, especialista: security-agent, pergunta: "A comunicação com o servidor usa TLS?"}
+  - {id: si16, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Como desativo rapidamente o acesso de um ex-funcionário?"}
+  - {id: si17, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Vocês realizam testes de invasão (pentest) periódicos no sistema?"}
+  - {id: si18, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Qual é a política de retenção de logs de acesso?"}
+  - {id: si19, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Meu antivírus detectou malware no computador que usa o ERP, o sistema corre risco?"}
+  - {id: si20, esperado: seguranca_informacao, especialista: security-agent, pergunta: "Como vocês tratam incidentes de segurança e em quanto tempo comunicam os clientes?"}
+  # ------------------------------------------------------------------- comercial (20)
+  - {id: co01, esperado: comercial, especialista: commercial-agent, pergunta: "Quais planos vocês oferecem para o ERP?"}
+  - {id: co02, esperado: comercial, especialista: commercial-agent, pergunta: "Quanto custa o CRM por usuário?"}
+  - {id: co03, esperado: comercial, especialista: commercial-agent, pergunta: "Quero agendar uma demonstração do ERP Nexus."}
+  - {id: co04, esperado: comercial, especialista: commercial-agent, pergunta: "Vocês têm plano anual com desconto?"}
+  - {id: co05, esperado: comercial, especialista: commercial-agent, pergunta: "Como faço para contratar o Gestão Docs?"}
+  - {id: co06, esperado: comercial, especialista: commercial-agent, pergunta: "Qual a diferença entre o plano Essencial e o Profissional?"}
+  - {id: co07, esperado: comercial, especialista: commercial-agent, pergunta: "Gostaria de receber uma proposta comercial para 50 usuários."}
+  - {id: co08, esperado: comercial, especialista: commercial-agent, pergunta: "Quais produtos vocês vendem?"}
+  - {id: co09, esperado: comercial, especialista: commercial-agent, pergunta: "Quanto custa o produto XPTO-9000?"}
+  - {id: co10, esperado: comercial, especialista: commercial-agent, pergunta: "O plano Enterprise tem preço fixo?"}
+  - {id: co11, esperado: comercial, especialista: commercial-agent, pergunta: "Existe licença perpétua para algum software de vocês?"}
+  - {id: co12, esperado: comercial, especialista: commercial-agent, pergunta: "Qual o telefone da equipe de vendas?"}
+  - {id: co13, esperado: comercial, especialista: commercial-agent, pergunta: "O CRM serve para uma equipe comercial pequena? Qual plano indicam?"}
+  - {id: co14, esperado: comercial, especialista: commercial-agent, pergunta: "Posso fazer upgrade do plano Essencial para o Profissional?"}
+  - {id: co15, esperado: comercial, especialista: commercial-agent, pergunta: "Vocês oferecem período de teste gratuito?"}
+  - {id: co16, esperado: comercial, especialista: commercial-agent, pergunta: "O que está incluído no plano Profissional do ERP?"}
+  - {id: co17, esperado: comercial, especialista: commercial-agent, pergunta: "Quero comprar o ERP para minha loja, por onde começo?"}
+  - {id: co18, esperado: comercial, especialista: commercial-agent, pergunta: "Qual o valor da automação de marketing do CRM?"}
+  - {id: co19, esperado: comercial, especialista: commercial-agent, pergunta: "Vocês emitem orçamento para órgão público?"}
+  - {id: co20, esperado: comercial, especialista: commercial-agent, pergunta: "Quanto fica o ERP para uma indústria de médio porte?"}

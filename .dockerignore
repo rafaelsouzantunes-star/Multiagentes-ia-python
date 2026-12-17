@@ -1,0 +1,25 @@
+.git/
+.env
+.env.*
+!.env.example
+.venv/
+**/__pycache__/
+**/*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.claude/
+.specify/
+specs/
+**/tests/
+tests/
+*.log
+Dockerfile*
+docker-compose*.yml
+
+# Frontend: o código entra só na imagem do Render (deploy/render); artefatos locais, nunca.
+**/node_modules/
+apps/chat-web/dist/
+apps/chat-web/coverage/
+apps/chat-web/playwright-report/
+apps/chat-web/test-results/

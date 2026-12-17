@@ -1,8 +1,34 @@
+# Segredos
 .env
+.env.*
+!.env.example
+
+# Python
 .venv/
+venv/
 __pycache__/
 *.pyc
+*.egg-info/
+dist/
+build/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+
+# Ferramentas / SO
 .claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Frontend (apps/chat-web)
+node_modules/
+apps/chat-web/dist/
+apps/chat-web/coverage/
+apps/chat-web/playwright-report/
+apps/chat-web/test-results/

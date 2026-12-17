@@ -1,0 +1,57 @@
+# Catálogo comercial oficial (EXEMPLO FICTÍCIO) — fonte única de produtos, planos e preços.
+# O Especialista Comercial só cita valores presentes aqui; preco: null = "sob consulta".
+produtos:
+  - id: erp-nexus
+    nome: ERP Nexus
+    descricao: Sistema de gestão empresarial (financeiro, estoque, compras, vendas e fiscal).
+    publico_alvo: Pequenas e médias empresas de comércio, serviços e indústria.
+    planos:
+      - nome: Essencial
+        modalidade: assinatura_mensal
+        preco: 349.90
+        moeda: BRL
+        inclui: [até 5 usuários, módulos financeiro e estoque, suporte em horário comercial]
+      - nome: Profissional
+        modalidade: assinatura_mensal
+        preco: 799.00
+        moeda: BRL
+        inclui: [até 20 usuários, todos os módulos, emissão fiscal, suporte estendido]
+      - nome: Enterprise
+        modalidade: sob_consulta
+        preco: null
+        moeda: BRL
+        inclui: [usuários ilimitados, SSO, ambiente dedicado, gerente de conta]
+  - id: crm-orbita
+    nome: CRM Órbita
+    descricao: Gestão de relacionamento com clientes, funil de vendas e automação de marketing.
+    publico_alvo: Equipes comerciais e de atendimento.
+    planos:
+      - nome: Starter
+        modalidade: assinatura_mensal
+        preco: 129.00
+        moeda: BRL
+        inclui: [por usuário, funil de vendas, integração com e-mail]
+      - nome: Anual Pro
+        modalidade: assinatura_anual
+        preco: 1290.00
+        moeda: BRL
+        inclui: [por usuário/ano, automação de marketing, relatórios avançados]
+  - id: gestao-docs
+    nome: Gestão Docs
+    descricao: Gestão eletrônica de documentos com assinatura digital e trilha de auditoria.
+    publico_alvo: Empresas com alto volume de contratos e documentos.
+    planos:
+      - nome: Licença Perpétua
+        modalidade: licenca_perpetua
+        preco: null
+        moeda: BRL
+        inclui: [instalação local, atualização por contrato de manutenção]
+canais:
+  - tipo: email
+    valor: comercial@empresa-exemplo.com.br
+  - tipo: telefone
+    valor: "(11) 4000-0000"
+  - tipo: formulario
+    valor: https://www.empresa-exemplo.com.br/contato
+  - tipo: demonstracao
+    valor: https://www.empresa-exemplo.com.br/demonstracao

@@ -1,6 +1,23 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Versão: 1.0.1 → 1.1.0 (2026-12-14)
+Tipo de bump: MINOR — nova seção "Interface Web" (feature 002, frontend de chat em React).
+- A restrição "Linguagem: Python 3.12" passa a valer explicitamente para os agentes; clientes
+  de interface podem usar TypeScript/React, com gates equivalentes (ESLint, tsc, Vitest).
+- Princípios I–VIII inalterados. Nenhuma mudança de contrato dos agentes.
+- Templates dependentes: sem alteração necessária.
+
+Versão: 1.0.0 → 1.0.1 (2026-12-14)
+Tipo de bump: PATCH — esclarecimento, sem mudança de princípio.
+- Princípio IV: confirmado que o identificador do modelo aceito pela API da OpenAI é
+  `gpt-6-luna` (chamada real bem-sucedida em 2026-12-14). A grafia `chatgpt-6-luna`, usada
+  no pedido original da feature 001, refere-se ao mesmo modelo e não deve ser usada como
+  valor de `OPENAI_MODEL`. Documentos da feature 001 alinhados.
+- O modelo não aceita o parâmetro `temperature`; o cliente de integração o omite
+  automaticamente (permanece configurável para outros modelos).
+
+Histórico anterior:
 Versão: (template não preenchido) → 1.0.0
 Tipo de bump: MAJOR inicial — primeira ratificação da constituição do projeto.
 
@@ -97,6 +114,9 @@ permite substituir ou evoluir agentes sem reescrever os demais.
 Todos os agentes MUST usar a **API da OpenAI** com o modelo **`gpt-6-luna`** para raciocínio
 e geração.
 
+> Esclarecimento (1.0.1): `gpt-6-luna` é o identificador confirmado na API. Referências a
+> `chatgpt-6-luna` em pedidos de negócio designam o mesmo modelo.
+
 - O identificador do modelo, a chave de API e parâmetros (temperatura, max tokens, timeout)
   MUST ser configuráveis via variáveis de ambiente; MUST NOT ser fixados no código.
 - O acesso à OpenAI MUST ser encapsulado em uma camada/cliente de integração única por agente
@@ -171,7 +191,8 @@ deploy independente preserva a autonomia de cada agente.
 
 ## Restrições Técnicas e Stack
 
-- **Linguagem**: Python 3.12 ou superior, com type hints obrigatórios em código de produção.
+- **Linguagem**: Python 3.12 ou superior para os agentes, com type hints obrigatórios em código
+  de produção (clientes de interface: ver "Interface Web").
 - **Framework web**: framework ASGI com geração nativa de OpenAPI/Swagger (recomendado:
   FastAPI + Pydantic para schemas).
 - **Protocolo entre agentes**: A2A (Agent2Agent), preferencialmente via SDK oficial em Python
@@ -186,6 +207,22 @@ deploy independente preserva a autonomia de cada agente.
 - **Empacotamento**: cada agente MUST possuir seu próprio Dockerfile; um arquivo de
   composição MUST orquestrar os três agentes localmente.
 - **Idioma**: documentação do projeto em português; identificadores de código em inglês.
+
+## Interface Web
+
+Clientes de interface (ex.: o chat web da feature 002) não são agentes e seguem estas regras:
+
+- MAY usar **TypeScript** (`strict`) e **React**; MUST NOT conter lógica de agente, chamar a
+  OpenAI ou falar diretamente com Especialistas — consomem apenas a API REST pública do
+  Orquestrador, conforme o contrato OpenAPI.
+- MUST NOT conter nem expor segredos no navegador; credenciais exigidas pelo Orquestrador
+  são adicionadas por um proxy no servidor.
+- Respostas da API MUST ser validadas por schema em tempo de execução; conteúdo gerado por
+  modelo MUST ser renderizado como dado (nunca interpretado como HTML/script).
+- Quality gates equivalentes aos dos agentes: lint (ESLint), checagem de tipos
+  (`tsc --noEmit`), testes (Vitest) com TDD, teste de contrato contra o OpenAPI do
+  Orquestrador e lockfile versionado.
+- Cada interface MUST ter seu próprio Dockerfile e subir no mesmo comando único do sistema.
 
 ## Fluxo de Desenvolvimento e Quality Gates
 
@@ -218,4 +255,4 @@ deploy independente preserva a autonomia de cada agente.
 - Uma revisão de conformidade completa SHOULD ocorrer a cada nova feature principal ou
   release.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-14
